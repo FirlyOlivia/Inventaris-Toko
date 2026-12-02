@@ -1,10 +1,10 @@
 # Inventaris Toko – REST API (Python Flask + Docker)
 
 ## Identitas Mahasiswa
-- **Nama  :** (isi nama kamu)
-- **NIM   :** (isi NIM kamu)
-- **Kelas :** (isi kelas kamu)
-- **Repositori GitHub :** (isi link repo)
+- **Nama  :** (Firly Olivia Riyanti)
+- **NIM   :** (2371020073)
+- **Kelas :** (A)
+- **Repositori GitHub :** (https://github.com/FirlyOlivia/Inventaris-Toko.git)
 - **Video Tutorial (Google Drive) :** (isi link, akses "Anyone with the link – Viewer")
 
 ## Deskripsi
