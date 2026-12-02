@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventaris Toko</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:960px;margin:24px auto;padding:0 16px;color:#1f2937}
+  h1{margin-bottom:4px} .sub{color:#6b7280;margin-top:0}
+  .card{border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin:16px 0}
+  input,select,button{padding:8px;margin:4px 4px 4px 0;border:1px solid #d1d5db;border-radius:6px;font-size:14px}
+  button{background:#2563eb;color:#fff;border:none;cursor:pointer} button.del{background:#dc2626}
+  table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:8px;border-bottom:1px solid #e5e7eb;font-size:14px}
+  .badge{padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
+  .AMAN{background:#16a34a}.MENIPIS{background:#d97706}.HABIS{background:#dc2626}
+  #pesan{padding:10px;border-radius:6px;display:none;margin-bottom:8px}
+  .ok{background:#dcfce7;color:#166534}.err{background:#fee2e2;color:#991b1b}
+</style>
+</head>
+<body>
+<h1>Inventaris Toko</h1>
+<p class="sub">Frontend sederhana yang mengonsumsi REST API (JSON) milik aplikasi ini.</p>
+
+<div id="pesan"></div>
+
+<div class="card">
+  <h3>Tambah Produk</h3>
+  <input id="nama" placeholder="Nama produk">
+  <input id="harga" type="number" placeholder="Harga modal">
+  <input id="stok" type="number" placeholder="Stok">
+  <select id="kategori" onchange="toggleExtra()">
+    <option value="umum">Umum</option><option value="makanan">Makanan</option><option value="elektronik">Elektronik</option>
+  </select>
+  <input id="kadaluarsa" type="date" style="display:none">
+  <input id="garansi" type="number" placeholder="Garansi (bulan)" style="display:none">
+  <button onclick="tambah()">Simpan</button>
+</div>
+
+<div class="card">
+  <input id="cari" placeholder="Cari nama..." oninput="muat()">
+  <table>
+    <thead><tr><th>ID</th><th>Nama</th><th>Kategori</th><th>Harga Jual</th><th>Stok</th><th>Status</th><th>Info</th><th></th></tr></thead>
+    <tbody id="isi"></tbody>
+  </table>
+</div>
+
+<div class="card" id="stat"></div>
+
+<script>
+const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+
+function tampilPesan(teks, ok){
+  const el = document.getElementById('pesan');
+  el.textContent = teks; el.className = ok ? 'ok' : 'err'; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 4000);
+}
+function toggleExtra(){
+  const k = document.getElementById('kategori').value;
+  document.getElementById('kadaluarsa').style.display = k === 'makanan' ? '' : 'none';
+  document.getElementById('garansi').style.display = k === 'elektronik' ? '' : 'none';
+}
+async function muat(){
+  try{
+    const cari = encodeURIComponent(document.getElementById('cari').value);
+    const res = await fetch('/api/produk?cari=' + cari);
+    const json = await res.json();
+    if(!res.ok) throw new Error(json.pesan);
+    document.getElementById('isi').innerHTML = json.data.map(p => `
+      <tr><td>${p.id}</td><td>${p.nama}</td><td>${p.kategori}</td><td>${rp(p.harga_jual)}</td>
+      <td>${p.stok}</td><td><span class="badge ${p.status_stok}">${p.status_stok}</span></td>
+      <td>${p.kadaluarsa ? 'Exp: ' + p.kadaluarsa : (p.garansi_bulan !== undefined ? 'Garansi ' + p.garansi_bulan + ' bln' : '-')}</td>
+      <td><button class="del" onclick="hapus(${p.id})">Hapus</button></td></tr>`).join('');
+    muatStat();
+  }catch(e){ tampilPesan('Gagal memuat data: ' + e.message, false); }
+}
+async function muatStat(){
+  const s = await (await fetch('/api/statistik')).json();
+  document.getElementById('stat').innerHTML =
+    `<b>Statistik:</b> ${s.jumlah_produk} produk | total stok ${s.total_stok} | nilai aset ${rp(s.nilai_aset)} | habis: ${s.produk_habis.join(', ') || '-'}`;
+}
+async function tambah(){
+  const kategori = document.getElementById('kategori').value;
+  const body = {
+    nama: document.getElementById('nama').value,
+    harga: Number(document.getElementById('harga').value),
+    stok: parseInt(document.getElementById('stok').value),
+    kategori
+  };
+  if(kategori === 'makanan') body.kadaluarsa = document.getElementById('kadaluarsa').value;
+  if(kategori === 'elektronik') body.garansi_bulan = parseInt(document.getElementById('garansi').value || 0);
+  try{
+    const res = await fetch('/api/produk', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const json = await res.json();
+    if(!res.ok) throw new Error(`${res.status} ${json.error}: ${json.pesan}`);
+    tampilPesan(json.pesan, true); muat();
+  }catch(e){ tampilPesan(e.message, false); }
+}
+async function hapus(id){
+  try{
+    const res = await fetch('/api/produk/' + id, {method:'DELETE'});
+    const json = await res.json();
+    if(!res.ok) throw new Error(`${res.status} ${json.error}: ${json.pesan}`);
+    tampilPesan(json.pesan, true); muat();
+  }catch(e){ tampilPesan(e.message, false); }
+}
+muat();
+</script>
+</body>
+</html>
