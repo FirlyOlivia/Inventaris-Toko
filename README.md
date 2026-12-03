@@ -5,7 +5,7 @@
 - **NIM   :** (2371020073)
 - **Kelas :** (A)
 - **Repositori GitHub :** (https://github.com/FirlyOlivia/Inventaris-Toko.git)
-- **Video Tutorial (Google Drive) :** (isi link, akses "Anyone with the link – Viewer")
+- **Video Tutorial (Google Drive) :** ("https://drive.google.com/drive/folders/1uHcWmgoAdBSCZaCh1aw-GnKpVk89p8H_?usp=sharing")
 
 ## Deskripsi
 Aplikasi manajemen inventaris toko berbasis web. Backend berupa RESTful API (JSON) dan
